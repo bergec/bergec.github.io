@@ -10,6 +10,9 @@
  *
  *   CF_API_TOKEN=… CF_ACCOUNT_ID=… node tools/okunma.js
  *
+ * okunma.json'daki "eski": Cloudflare'den önceki dönemin (eski blog) elle eklenmiş sayıları; sayfalar'a bir kez
+ * eklendi, burada yalnızca kayıt için durur. Betik onlara dokunmaz.
+ *
  * CF_API_TOKEN: Cloudflare → My Profile → API Tokens → Create Token → Custom token,
  *   izin: Account · Account Analytics · Read. Anahtar asla depoya yazılmaz; GitHub'da "secret" olarak durur.
  * CF_ACCOUNT_ID: Cloudflare panelinde hesabın kimliği (sağ kenarda "Account ID").
@@ -20,7 +23,7 @@ const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'okunma.json');
 const START = '2026-10-05'; // ilk sayılan gün: sitenin herkese açıldığı gün (önceki günler şifreli giriş sayfasıydı)
-const NOTE = 'Ekim 2026’dan beri'; // sayfalarda sayının yanında görünen açıklama
+const NOTE = 'Toplam'; // sayfalarda sayının yanında görünen açıklama (eski istatistikler de dahil, tarih yazılmaz)
 const HOSTS = ['bergecblog.com', 'www.bergecblog.com', 'bergec.github.io']; // eski adresin ziyaretleri de sayılır
 const SITE_TAG = process.env.CF_SITE_TAG || '';
 const { CF_API_TOKEN: TOKEN, CF_ACCOUNT_ID: ACCOUNT } = process.env;
