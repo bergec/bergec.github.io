@@ -1,7 +1,7 @@
 /*
  * Okunma sayıları (okunma.json, her gün tools/okunma.js ile Cloudflare Web Analytics'ten güncellenir).
  *  - yazı sayfası: <span data-okunma="enigma-1" hidden> → "· 1.234 okunma"
- *  - ana sayfa: arşiv satırlarının tarihinin altına sayı; <span data-okunma-toplam hidden> → toplam
+ *  - ana sayfa: arşiv satırlarının tarihinin altına sayı; <span data-okunma-toplam hidden> → "3.196 ziyaretçi"
  * Dosya yoksa ya da okunamazsa hiçbir şey göstermez.
  */
 (function () {
@@ -33,7 +33,7 @@
     });
     document.querySelectorAll('[data-okunma-toplam]').forEach(function (el) {
       if (!d.toplam) return;
-      el.textContent = (note ? note + ' ' : '') + fmt(d.toplam) + ' okunma';
+      el.textContent = fmt(d.toplam) + ' ziyaretçi';
       el.hidden = false;
     });
   }).catch(function () {});
