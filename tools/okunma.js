@@ -19,8 +19,8 @@ const fs = require('fs'), path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'okunma.json');
-const START = '2026-11-01'; // ilk sayılan gün
-const NOTE = 'Kasım 2026’dan beri'; // sayfalarda sayının yanında görünen açıklama
+const START = '2026-10-05'; // ilk sayılan gün: sitenin herkese açıldığı gün (önceki günler şifreli giriş sayfasıydı)
+const NOTE = 'Ekim 2026’dan beri'; // sayfalarda sayının yanında görünen açıklama
 const HOSTS = ['bergecblog.com', 'www.bergecblog.com', 'bergec.github.io']; // eski adresin ziyaretleri de sayılır
 const SITE_TAG = process.env.CF_SITE_TAG || '';
 const { CF_API_TOKEN: TOKEN, CF_ACCOUNT_ID: ACCOUNT } = process.env;
@@ -64,18 +64,26 @@ const addDays = (s, n) => day(new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5)
   data.aciklama = NOTE;
 
   const yesterday = addDays(day(new Date()), -1); // bugün bitmedi: dahil değil
-  const first = addDays(data.son_gun, 1);
-  if (first > yesterday) { console.log('Sayılacak yeni gün yok (son gün ' + data.son_gun + ').'); return; }
-
-  // Cloudflare tek sorguda uzun aralık vermiyor: haftalık parçalarla
   const add = {};
-  for (let from = first; from <= yesterday; from = addDays(from, 7)) {
-    const to = addDays(from, 6) < yesterday ? addDays(from, 6) : yesterday;
-    for (const g of await query(from, to)) {
-      const s = slugOf(g.dimensions.requestPath);
-      add[s] = (add[s] || 0) + g.count;
+  // Cloudflare tek sorguda uzun aralık vermiyor: haftalık parçalarla
+  async function count(from, until) {
+    for (; from <= until; from = addDays(from, 7)) {
+      const to = addDays(from, 6) < until ? addDays(from, 6) : until;
+      for (const g of await query(from, to)) {
+        const s = slugOf(g.dimensions.requestPath);
+        add[s] = (add[s] || 0) + g.count;
+      }
     }
   }
+
+  // START sonradan öne alındıysa: önceden sayılmamış eski günleri (START … eski başlangıçtan önceki gün) bir kez ekle
+  const backfill = data.toplam && data.baslangic > START;
+  if (backfill) await count(START, addDays(data.baslangic, -1));
+
+  const first = addDays(data.son_gun, 1);
+  if (first <= yesterday) await count(first, yesterday);
+  else if (!backfill) { console.log('Sayılacak yeni gün yok (son gün ' + data.son_gun + ').'); return; }
+
   const added = Object.values(add).reduce((a, b) => a + b, 0);
   if (!added && !data.toplam) {
     // neden boş: son haftada hesapta görünen siteleri ve adresleri yaz (gizli bilgi değil)
@@ -90,10 +98,11 @@ const addDays = (s, n) => day(new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5)
 
   Object.keys(add).forEach(k => { data.sayfalar[k] = (data.sayfalar[k] || 0) + add[k]; });
   data.toplam = Object.values(data.sayfalar).reduce((a, b) => a + b, 0);
-  data.son_gun = yesterday;
+  if (first <= yesterday) data.son_gun = yesterday;
+  if (backfill) data.baslangic = START;
   const sorted = {};
   Object.keys(data.sayfalar).sort((a, b) => data.sayfalar[b] - data.sayfalar[a]).forEach(k => { sorted[k] = data.sayfalar[k]; });
   data.sayfalar = sorted;
   fs.writeFileSync(OUT, JSON.stringify(data, null, 2) + '\n');
-  console.log('okunma.json: ' + first + ' – ' + yesterday + ' arası +' + added + ', toplam ' + data.toplam);
+  console.log('okunma.json: ' + (backfill ? START : first) + ' – ' + data.son_gun + ' arası +' + added + ', toplam ' + data.toplam);
 })().catch(e => { console.error(e.message); process.exit(1); });
