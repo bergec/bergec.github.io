@@ -2,8 +2,9 @@
   "baslangic": "2026-10-05",
   "aciklama": "Toplam",
   "son_gun": "2026-12-05",
-  "toplam": 2213,
+  "toplam": 3196,
   "eski": {
+    "": 983,
     "berelim-y-ile": 160,
     "godel-mektubu": 142,
     "kodlarin-seruveni": 83,
@@ -14,7 +15,7 @@
     "enigma-2": 14
   },
   "sayfalar": {
-    "": 610,
+    "": 1593,
     "yale-patt": 573,
     "godel-mektubu": 193,
     "berelim-y-ile": 175,
