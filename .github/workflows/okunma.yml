@@ -1,0 +1,46 @@
+# Her gün Cloudflare Web Analytics'ten okunma sayılarını çekip okunma.json'a yazar (tools/okunma.js).
+# Sırlar: CF_API_TOKEN (Account Analytics: Read) ve CF_ACCOUNT_ID. Tanımlı değilse iş bir şey yapmadan biter.
+name: Okunma sayıları
+
+on:
+  schedule:
+    - cron: '17 1 * * *' # her gün 04:17 (Türkiye)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: okunma
+  cancel-in-progress: false
+
+jobs:
+  guncelle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Okunma sayılarını çek
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ secrets.CF_SITE_TAG }}
+        run: node tools/okunma.js
+
+      - name: Değiştiyse kaydet
+        run: |
+          set -euo pipefail
+          if [ -f okunma.json ] && [ -n "$(git status --porcelain -- okunma.json)" ]; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add okunma.json
+            git commit -m 'Okunma sayılarını güncelle'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            echo 'Değişiklik yok.'
+          fi
