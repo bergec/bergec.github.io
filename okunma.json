@@ -1,0 +1,29 @@
+{
+  "baslangic": "2026-11-01",
+  "aciklama": "Kasım 2026’dan beri",
+  "son_gun": "2026-12-05",
+  "toplam": 1281,
+  "sayfalar": {
+    "yale-patt": 573,
+    "": 460,
+    "melin-hikayesi": 42,
+    "godel-mektubu": 41,
+    "knuth-3": 32,
+    "enigma-3": 23,
+    "yazar-cem-bozsahin": 21,
+    "berelim-y-ile": 15,
+    "yazar-tolga-can": 14,
+    "enigma-1": 12,
+    "konu-bilgisayar-bilimleri": 10,
+    "enigma-2": 10,
+    "yazar-taylan-yilmaz": 8,
+    "yazar-kaan-emir-eroz": 7,
+    "yazar-yasin-aydin": 7,
+    "konu-programlama-dilleri": 1,
+    "konu-egitim": 1,
+    "kodlarin-seruveni": 1,
+    "konu-kriptografi": 1,
+    "konu-kombinatorik": 1,
+    "konu-yapay-zeka": 1
+  }
+}
