@@ -13,7 +13,7 @@
  * CF_API_TOKEN: Cloudflare → My Profile → API Tokens → Create Token → Custom token,
  *   izin: Account · Account Analytics · Read. Anahtar asla depoya yazılmaz; GitHub'da "secret" olarak durur.
  * CF_ACCOUNT_ID: Cloudflare panelinde hesabın kimliği (sağ kenarda "Account ID").
- * CF_SITE_TAG (isteğe bağlı): Web Analytics sitesinin etiketi; verilmezse sayfalardaki beacon anahtarı kullanılır.
+ * CF_SITE_TAG (isteğe bağlı): yalnızca bu Web Analytics sitesini say; verilmezse adrese (HOSTS) göre süzülür.
  */
 const fs = require('fs'), path = require('path');
 
@@ -21,12 +21,13 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'okunma.json');
 const START = '2026-11-01'; // ilk sayılan gün
 const NOTE = 'Kasım 2026’dan beri'; // sayfalarda sayının yanında görünen açıklama
-const SITE_TAG = process.env.CF_SITE_TAG || 'acab01d6baa64c2a827dc674fcab7c85';
+const HOSTS = ['bergecblog.com', 'www.bergecblog.com', 'bergec.github.io']; // eski adresin ziyaretleri de sayılır
+const SITE_TAG = process.env.CF_SITE_TAG || '';
 const { CF_API_TOKEN: TOKEN, CF_ACCOUNT_ID: ACCOUNT } = process.env;
 
 const QUERY = `query ($account: string!, $filter: AccountRumPageloadEventsAdaptiveGroupsFilter_InputObject!) {
   viewer { accounts(filter: { accountTag: $account }) {
-    rumPageloadEventsAdaptiveGroups(limit: 5000, filter: $filter) { count dimensions { requestPath } }
+    rumPageloadEventsAdaptiveGroups(limit: 5000, filter: $filter) { count dimensions { requestPath requestHost siteTag } }
   } }
 }`;
 
@@ -35,16 +36,19 @@ function slugOf(p) {
   return String(p || '/').split(/[?#]/)[0].replace(/^\/+|\/+$/g, '').replace(/\.html$/i, '').replace(/^index$/, '');
 }
 
-async function query(from, to) {
+async function query(from, to, all) {
+  const and = [{ date_geq: from }, { date_leq: to }, { bot: 0 }];
+  if (!all) and.push(SITE_TAG ? { siteTag: SITE_TAG } : { requestHost_in: HOSTS });
   const res = await fetch('https://api.cloudflare.com/client/v4/graphql', {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + TOKEN, 'Content-Type': 'application/json' },
     body: JSON.stringify({ query: QUERY, variables: { account: ACCOUNT,
-      filter: { AND: [{ date_geq: from }, { date_leq: to }, { siteTag: SITE_TAG }, { bot: 0 }] } } })
+      filter: { AND: and } } })
   });
   const j = await res.json();
   if (!res.ok || j.errors) throw new Error('Cloudflare: ' + JSON.stringify(j.errors || res.status));
-  return j.data.viewer.accounts[0] ? j.data.viewer.accounts[0].rumPageloadEventsAdaptiveGroups : [];
+  if (!j.data.viewer.accounts.length) throw new Error('Cloudflare bu hesabı göstermedi (CF_ACCOUNT_ID ya da anahtarın izni yanlış).');
+  return j.data.viewer.accounts[0].rumPageloadEventsAdaptiveGroups;
 }
 
 const day = (d) => d.toISOString().slice(0, 10);
@@ -73,7 +77,16 @@ const addDays = (s, n) => day(new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5)
     }
   }
   const added = Object.values(add).reduce((a, b) => a + b, 0);
-  if (!added && !data.toplam) throw new Error('Cloudflare hiç görüntülenme döndürmedi (site etiketi doğru mu?); okunma.json değiştirilmedi.');
+  if (!added && !data.toplam) {
+    // neden boş: son haftada hesapta görünen siteleri ve adresleri yaz (gizli bilgi değil)
+    const seen = {};
+    for (const g of await query(addDays(yesterday, -6), yesterday, true)) {
+      const k = g.dimensions.requestHost + ' (siteTag ' + g.dimensions.siteTag + ')';
+      seen[k] = (seen[k] || 0) + g.count;
+    }
+    console.error('Son 7 günde hesaptaki görüntülenmeler:', JSON.stringify(seen, null, 2));
+    throw new Error('Cloudflare ' + HOSTS.join(', ') + ' için hiç görüntülenme döndürmedi; okunma.json değiştirilmedi.');
+  }
 
   Object.keys(add).forEach(k => { data.sayfalar[k] = (data.sayfalar[k] || 0) + add[k]; });
   data.toplam = Object.values(data.sayfalar).reduce((a, b) => a + b, 0);
