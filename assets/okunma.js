@@ -28,7 +28,7 @@
       s.className = 'okunma-n';
       s.textContent = fmt(n) + ' okunma';
       if (note) s.title = note;
-      s.style.marginTop = '4px';
+      s.style.cssText = 'margin-top: 4px; font-size: 11px; white-space: nowrap; letter-spacing: 0;';
       date.appendChild(s);
     });
     document.querySelectorAll('[data-okunma-toplam]').forEach(function (el) {
