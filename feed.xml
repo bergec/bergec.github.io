@@ -5,10 +5,19 @@
   <link rel="self" type="application/atom+xml" href="https://bergecblog.com/feed.xml"/>
   <link rel="alternate" type="text/html" href="https://bergecblog.com/"/>
   <id>https://bergecblog.com/</id>
-  <updated>2026-11-22T00:00:00+03:00</updated>
+  <updated>2026-12-17T00:00:00+03:00</updated>
   <author><name>Bergeç</name><uri>https://bergecblog.com/</uri><email>bergecblog@gmail.com</email></author>
   <icon>https://bergecblog.com/favicon-96x96.png</icon>
   <logo>https://bergecblog.com/og-image.png</logo>
+  <entry>
+    <title>Bilgisayar Biliminin En Büyük Problemi Çözülmek Üzere mi? | Scott Aaronson</title>
+    <link rel="alternate" type="text/html" href="https://bergecblog.com/Aaronson"/>
+    <id>https://bergecblog.com/Aaronson</id>
+    <published>2026-12-17T00:00:00+03:00</published>
+    <updated>2026-12-17T00:00:00+03:00</updated>
+    <author><name>Taylan Yılmaz</name><uri>https://bergecblog.com/yazar-taylan-yilmaz</uri></author>
+    <summary type="text">Bilgisayar biliminin en büyük problemi çözülmek üzere mi? 🤔 Scott Aaronson'la (UT Austin) yapay zekâ, P vs NP ve Bitcoin üzerine konuştuk. 🎥 Röportajın tamamı YouTube'da.</summary>
+  </entry>
   <entry>
     <title>Ezberlemek Öğrenmek Değildir</title>
     <link rel="alternate" type="text/html" href="https://bergecblog.com/yale-patt"/>
